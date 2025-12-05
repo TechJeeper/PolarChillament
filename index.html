@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Polar Chillament</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Roboto:wght@400;700&display=swap');
+
+        body {
+            background-color: #1a202c;
+            background-image: radial-gradient(#2d3748 1px, transparent 1px), radial-gradient(#2d3748 1px, transparent 1px);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            color: white;
+            font-family: 'Roboto', sans-serif;
+            overflow: hidden; /* Prevent scrolling on mobile */
+            touch-action: none;
+        }
+
+        h1, h2, .pixel-font {
+            font-family: 'Fredoka One', cursive;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .game-container {
+            position: relative;
+            box-shadow: 0 0 20px rgba(135, 206, 235, 0.5);
+            border: 4px solid #4a5568;
+            background: #0d1117;
+            border-radius: 8px;
+        }
+
+        #gameCanvas {
+            display: block;
+        }
+
+        .pizza-counter {
+            color: #FF8E00; /* Little Caesars Orangeish */
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        .control-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            transition: all 0.1s;
+        }
+        .control-btn:active {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0.95);
+        }
+
+        /* Snowflake animation */
+        .snowflake {
+            position: absolute;
+            top: -10px;
+            color: #fff;
+            font-size: 1em;
+            font-family: Arial;
+            text-shadow: 0 0 1px #000;
+            z-index: -1;
+        }
+
+        @keyframes fall {
+            0% { top: -10%; transform: translateX(0px); opacity: 0; }
+            10% { opacity: 1; }
+            100% { top: 100%; transform: translateX(100px); opacity: 0.3; }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col items-center justify-center bg-gray-900 text-white">
+
+    <!-- Background Snow Logic added via JS, visual placeholders here -->
+    <div id="snow-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+    <!-- Main Game Wrapper -->
+    <div class="flex flex-col md:flex-row items-center justify-center gap-4 w-full max-w-4xl p-2">
+
+        <!-- Left Panel: Info -->
+        <div class="hidden md:flex flex-col gap-4 text-center w-48">
+            <h1 class="text-3xl text-cyan-300 leading-tight">Polar<br>Chillament</h1>
+            <div class="bg-gray-800 p-4 rounded-lg border-2 border-gray-600">
+                <p class="text-sm text-gray-400">Next Group</p>
+                <canvas id="nextCanvas" width="80" height="80" class="mx-auto mt-2"></canvas>
+            </div>
+            <div class="bg-orange-900/50 p-4 rounded-lg border-2 border-orange-500">
+                <p class="text-sm text-orange-200">Total Slices</p>
+                <div class="flex items-center justify-center gap-2 mt-1">
+                    <span class="text-2xl">🍕</span>
+                    <span id="score" class="text-3xl pizza-counter">0</span>
+                </div>
+            </div>
+            <div class="text-xs text-gray-500 mt-4">
+                Use Arrow Keys<br>Space to Drop
+            </div>
+        </div>
+
+        <!-- Center: The Building (Game Canvas) -->
+        <div class="relative">
+            <div class="game-container">
+                <canvas id="gameCanvas" width="240" height="400"></canvas>
+                
+                <!-- Start/Game Over Overlay -->
+                <div id="overlay" class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-10">
+                    <h1 class="text-4xl text-cyan-300 mb-2">Polar Chillament</h1>
+                    <p class="text-gray-300 mb-6 text-center px-4 text-sm">Fit the people into the building.<br>Clear lines for Pizza!</p>
+                    <button id="startBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-[0_4px_0_rgb(150,50,0)] active:shadow-none active:translate-y-1 transition-all">
+                        START SHIFT
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Info Panel (Visible only on small screens) -->
+        <div class="flex md:hidden w-full justify-between items-center px-4">
+             <div class="bg-gray-800 p-2 rounded border border-gray-600 flex flex-col items-center">
+                <span class="text-xs text-gray-400">Next</span>
+                <canvas id="nextCanvasMobile" width="40" height="40"></canvas>
+            </div>
+            <div class="flex flex-col items-end">
+                <span class="text-xs text-gray-400">Pizza Slices</span>
+                <div class="flex items-center gap-1">
+                    <span class="text-xl">🍕</span>
+                    <span id="scoreMobile" class="text-2xl pizza-counter">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div class="md:hidden w-full max-w-xs mt-2 grid grid-cols-3 gap-2 h-32">
+            <div class="col-start-2 flex justify-center">
+                <button id="btnUp" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">↻</button>
+            </div>
+            <div class="col-start-1 row-start-2 flex justify-center">
+                <button id="btnLeft" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">←</button>
+            </div>
+            <div class="col-start-2 row-start-2 flex justify-center">
+                <button id="btnDown" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">↓</button>
+            </div>
+            <div class="col-start-3 row-start-2 flex justify-center">
+                <button id="btnRight" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">→</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Audio Effects (Synthesized to keep single file) -->
+    <script>
+        // --- Audio Context for simple bleeps/bloops ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'move') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } else if (type === 'drop') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.2);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            } else if (type === 'clear') {
+                // Happy pizza sound
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.1);
+                osc.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.4);
+            } else if (type === 'gameover') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 1);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 1);
+            }
+        }
+
+        // --- Game Logic ---
+        const canvas = document.getElementById('gameCanvas');
+        const context = canvas.getContext('2d');
+        const nextCanvas = document.getElementById('nextCanvas');
+        const nextContext = nextCanvas.getContext('2d');
+        const nextCanvasMobile = document.getElementById('nextCanvasMobile');
+        const nextContextMobile = nextCanvasMobile.getContext('2d');
+        
+        const scoreElement = document.getElementById('score');
+        const scoreElementMobile = document.getElementById('scoreMobile');
+        const startBtn = document.getElementById('startBtn');
+        const overlay = document.getElementById('overlay');
+
+        const GRID_W = 12; // Width in blocks
+        const GRID_H = 20; // Height in blocks
+        const BLOCK_SIZE = 20; // Pixels per block
+
+        context.scale(1, 1); // We will draw at 20px scale
+        
+        let dropCounter = 0;
+        let dropInterval = 1000;
+        let lastTime = 0;
+        let score = 0;
+        let isGameOver = false;
+        let isPaused = true;
+        
+        // Colors for different "groups of people"
+        const colors = [
+            null,
+            '#FF0D72', // T
+            '#0DC2FF', // O
+            '#0DFF72', // L
+            '#F538FF', // J
+            '#FF8E0D', // I
+            '#FFE138', // S
+            '#3877FF', // Z
+        ];
+
+        // Scarf colors (secondary)
+        const scarfColors = [
+            null,
+            '#FFFFFF', 
+            '#003366', 
+            '#004400', 
+            '#440044', 
+            '#442200', 
+            '#444400', 
+            '#001144', 
+        ];
+
+        const arena = createMatrix(GRID_W, GRID_H);
+
+        const player = {
+            pos: {x: 0, y: 0},
+            matrix: null,
+            next: null,
+            score: 0,
+            colorIndex: 1
+        };
+
+        function createMatrix(w, h) {
+            const matrix = [];
+            while (h--) {
+                matrix.push(new Array(w).fill(0));
+            }
+            return matrix;
+        }
+
+        function createPiece(type) {
+            if (type === 'I') {
+                return [
+                    [0, 1, 0, 0],
+                    [0, 1, 0, 0],
+                    [0, 1, 0, 0],
+                    [0, 1, 0, 0],
+                ];
+            } else if (type === 'L') {
+                return [
+                    [0, 2, 0],
+                    [0, 2, 0],
+                    [0, 2, 2],
+                ];
+            } else if (type === 'J') {
+                return [
+                    [0, 3, 0],
+                    [0, 3, 0],
+                    [3, 3, 0],
+                ];
+            } else if (type === 'O') {
+                return [
+                    [4, 4],
+                    [4, 4],
+                ];
+            } else if (type === 'Z') {
+                return [
+                    [5, 5, 0],
+                    [0, 5, 5],
+                    [0, 0, 0],
+                ];
+            } else if (type === 'S') {
+                return [
+                    [0, 6, 6],
+                    [6, 6, 0],
+                    [0, 0, 0],
+                ];
+            } else if (type === 'T') {
+                return [
+                    [0, 7, 0],
+                    [7, 7, 7],
+                    [0, 0, 0],
+                ];
+            }
+        }
+
+        // Draw a single "person" in a block
+        function drawPerson(ctx, x, y, colorId, scale = 1) {
+            const size = BLOCK_SIZE * scale;
+            const px = x * size;
+            const py = y * size;
+            
+            // Coat (Body)
+            ctx.fillStyle = colors[colorId];
+            ctx.fillRect(px + 2, py + 8, size - 4, size - 8);
+
+            // Head
+            ctx.fillStyle = '#FFCCAA'; // Skin tone
+            ctx.beginPath();
+            ctx.arc(px + size/2, py + 7, size/4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hat
+            ctx.fillStyle = colors[colorId];
+            ctx.beginPath();
+            ctx.moveTo(px + 4, py + 5);
+            ctx.lineTo(px + size/2, py - 2);
+            ctx.lineTo(px + size - 4, py + 5);
+            ctx.fill();
+
+            // Scarf
+            ctx.fillStyle = scarfColors[colorId];
+            ctx.fillRect(px + 4, py + 10, size - 8, 3);
+            ctx.fillRect(px + 6, py + 10, 3, 8); // Scarf tail
+
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(px + size/2 - 2, py + 6, 1, 1);
+            ctx.fillRect(px + size/2 + 1, py + 6, 1, 1);
+        }
+
+        function drawMatrix(matrix, offset, ctx = context) {
+            matrix.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    if (value !== 0) {
+                        drawPerson(ctx, x + offset.x, y + offset.y, value);
+                    }
+                });
+            });
+        }
+
+        function drawNextPiece() {
+            // Draw for desktop
+            nextContext.fillStyle = '#1f2937';
+            nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+            // Center calculation
+            const matrix = player.next;
+            const offsetX = (4 - matrix[0].length) / 2;
+            const offsetY = (4 - matrix.length) / 2;
+            
+            // Adjust scale for preview
+            matrix.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    if (value !== 0) {
+                        drawPerson(nextContext, x + offsetX, y + offsetY, value, 1); 
+                    }
+                });
+            });
+
+            // Draw for Mobile
+            nextContextMobile.fillStyle = '#1f2937';
+            nextContextMobile.fillRect(0, 0, nextCanvasMobile.width, nextCanvasMobile.height);
+            // Smaller scale for mobile
+             matrix.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    if (value !== 0) {
+                        const size = 10; // Half size
+                        const px = (x + offsetX) * size;
+                        const py = (y + offsetY) * size;
+                        
+                        nextContextMobile.fillStyle = colors[value];
+                        nextContextMobile.fillRect(px, py, size - 1, size - 1);
+                    }
+                });
+            });
+        }
+
+        function draw() {
+            // Clear board
+            context.fillStyle = '#000000'; // Dark interior
+            context.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid lines for "windows/rooms" effect
+            context.strokeStyle = '#222';
+            context.lineWidth = 1;
+            for(let i=0; i<GRID_W; i++) {
+                context.beginPath();
+                context.moveTo(i*BLOCK_SIZE, 0);
+                context.lineTo(i*BLOCK_SIZE, canvas.height);
+                context.stroke();
+            }
+            for(let j=0; j<GRID_H; j++) {
+                context.beginPath();
+                context.moveTo(0, j*BLOCK_SIZE);
+                context.lineTo(canvas.width, j*BLOCK_SIZE);
+                context.stroke();
+            }
+
+            // Draw Arena (Settled People)
+            drawMatrix(arena, {x: 0, y: 0});
+
+            // Draw Player (Falling People)
+            drawMatrix(player.matrix, player.pos);
+        }
+
+        function merge(arena, player) {
+            player.matrix.forEach((row, y) => {
+                row.forEach((value, x) => {
+                    if (value !== 0) {
+                        arena[y + player.pos.y][x + player.pos.x] = value;
+                    }
+                });
+            });
+        }
+
+        function rotate(matrix, dir) {
+            for (let y = 0; y < matrix.length; ++y) {
+                for (let x = 0; x < y; ++x) {
+                    [matrix[x][y], matrix[y][x]] = [matrix[y][x], matrix[x][y]];
+                }
+            }
+            if (dir > 0) {
+                matrix.forEach(row => row.reverse());
+            } else {
+                matrix.reverse();
+            }
+        }
+
+        function playerReset() {
+            const pieces = 'ILJOTSZ';
+            if (player.next === null) {
+                player.next = createPiece(pieces[pieces.length * Math.random() | 0]);
+                // Assign a color based on the piece shape logic
+                // The matrix values dictate color, createPiece handles this
+            }
+            
+            player.matrix = player.next;
+            player.next = createPiece(pieces[pieces.length * Math.random() | 0]);
+            
+            drawNextPiece();
+
+            player.pos.y = 0;
+            player.pos.x = (arena[0].length / 2 | 0) - (player.matrix[0].length / 2 | 0);
+
+            // Game Over Check
+            if (collide(arena, player)) {
+                isGameOver = true;
+                playSound('gameover');
+                showGameOver();
+            }
+        }
+
+        function playerDrop() {
+            player.pos.y++;
+            if (collide(arena, player)) {
+                player.pos.y--;
+                merge(arena, player);
+                playSound('drop');
+                playerReset();
+                arenaSweep();
+                updateScore();
+            }
+            dropCounter = 0;
+        }
+
+        function playerMove(dir) {
+            player.pos.x += dir;
+            if (collide(arena, player)) {
+                player.pos.x -= dir;
+            } else {
+                playSound('move');
+            }
+        }
+
+        function playerRotate(dir) {
+            const pos = player.pos.x;
+            let offset = 1;
+            rotate(player.matrix, dir);
+            while (collide(arena, player)) {
+                player.pos.x += offset;
+                offset = -(offset + (offset > 0 ? 1 : -1));
+                if (offset > player.matrix[0].length) {
+                    rotate(player.matrix, -dir);
+                    player.pos.x = pos;
+                    return;
+                }
+            }
+            playSound('move');
+        }
+
+        function collide(arena, player) {
+            const [m, o] = [player.matrix, player.pos];
+            for (let y = 0; y < m.length; ++y) {
+                for (let x = 0; x < m[y].length; ++x) {
+                    if (m[y][x] !== 0 &&
+                       (arena[y + o.y] && arena[y + o.y][x + o.x]) !== 0) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        function arenaSweep() {
+            let rowCount = 0;
+            outer: for (let y = arena.length - 1; y > 0; --y) {
+                for (let x = 0; x < arena[y].length; ++x) {
+                    if (arena[y][x] === 0) {
+                        continue outer;
+                    }
+                }
+
+                const row = arena.splice(y, 1)[0].fill(0);
+                arena.unshift(row);
+                ++y;
+                rowCount++;
+            }
+            
+            if (rowCount > 0) {
+                playSound('clear');
+                score += rowCount;
+                
+                // Visual feedback for pizza
+                const pizzaEmoji = document.createElement('div');
+                pizzaEmoji.textContent = '🍕 +' + rowCount;
+                pizzaEmoji.style.position = 'absolute';
+                pizzaEmoji.style.left = '50%';
+                pizzaEmoji.style.top = '50%';
+                pizzaEmoji.style.fontSize = '2rem';
+                pizzaEmoji.style.fontWeight = 'bold';
+                pizzaEmoji.style.color = '#FF8E00';
+                pizzaEmoji.style.textShadow = '2px 2px 0 #000';
+                pizzaEmoji.style.transform = 'translate(-50%, -50%)';
+                pizzaEmoji.style.transition = 'all 1s ease-out';
+                pizzaEmoji.style.zIndex = '20';
+                document.body.appendChild(pizzaEmoji);
+                
+                setTimeout(() => {
+                    pizzaEmoji.style.top = '20%';
+                    pizzaEmoji.style.opacity = '0';
+                }, 50);
+                setTimeout(() => pizzaEmoji.remove(), 1000);
+
+                // Speed up slightly per 5 pizzas
+                if (dropInterval > 200) {
+                    dropInterval -= rowCount * 10; 
+                }
+            }
+        }
+
+        function updateScore() {
+            scoreElement.innerText = score;
+            scoreElementMobile.innerText = score;
+        }
+
+        function update(time = 0) {
+            if (isPaused || isGameOver) return;
+
+            const deltaTime = time - lastTime;
+            lastTime = time;
+
+            dropCounter += deltaTime;
+            if (dropCounter > dropInterval) {
+                playerDrop();
+            }
+
+            draw();
+            requestAnimationFrame(update);
+        }
+
+        function showGameOver() {
+            isGameOver = true;
+            overlay.style.display = 'flex';
+            overlay.innerHTML = `
+                <h1 class="text-4xl text-red-400 mb-2 font-bold">SHIFT OVER</h1>
+                <p class="text-white mb-2">The building is full!</p>
+                <div class="bg-orange-900 p-4 rounded mb-6 border border-orange-500 text-center">
+                    <p class="text-orange-200 text-sm">You earned</p>
+                    <p class="text-3xl text-orange-500 font-bold">${score} Pizzas 🍕</p>
+                </div>
+                <button onclick="resetGame()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-8 rounded-full shadow-[0_4px_0_rgb(0,100,150)] active:shadow-none active:translate-y-1 transition-all">
+                    TRY AGAIN
+                </button>
+            `;
+        }
+
+        function resetGame() {
+            arena.forEach(row => row.fill(0));
+            score = 0;
+            dropInterval = 1000;
+            updateScore();
+            isGameOver = false;
+            isPaused = false;
+            overlay.style.display = 'none';
+            playerReset();
+            update();
+        }
+
+        function startGame() {
+            playerReset();
+            updateScore();
+            isPaused = false;
+            overlay.style.display = 'none';
+            update();
+        }
+
+        startBtn.addEventListener('click', startGame);
+
+        // Input Handling
+        document.addEventListener('keydown', event => {
+            if (isGameOver || isPaused) return;
+
+            if (event.keyCode === 37) { // Left
+                playerMove(-1);
+            } else if (event.keyCode === 39) { // Right
+                playerMove(1);
+            } else if (event.keyCode === 40) { // Down
+                playerDrop();
+            } else if (event.keyCode === 38) { // Up
+                playerRotate(1);
+            } else if (event.keyCode === 32) { // Space (Hard Drop placeholder, effectively fast drop for now)
+                playerDrop();
+                playerDrop();
+                playerDrop();
+            }
+        });
+
+        // Mobile Controls
+        const btnUp = document.getElementById('btnUp');
+        const btnDown = document.getElementById('btnDown');
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+
+        // Helper to prevent default touch actions (scrolling/zoom)
+        const prevent = (e) => { e.preventDefault(); };
+
+        btnUp.addEventListener('touchstart', (e) => { prevent(e); if(!isPaused) playerRotate(1); });
+        btnDown.addEventListener('touchstart', (e) => { prevent(e); if(!isPaused) playerDrop(); });
+        btnLeft.addEventListener('touchstart', (e) => { prevent(e); if(!isPaused) playerMove(-1); });
+        btnRight.addEventListener('touchstart', (e) => { prevent(e); if(!isPaused) playerMove(1); });
+
+        // Snow Effect
+        function createSnow() {
+            const container = document.getElementById('snow-container');
+            const flake = document.createElement('div');
+            flake.classList.add('snowflake');
+            flake.innerHTML = '❄';
+            flake.style.left = Math.random() * 100 + 'vw';
+            flake.style.animationDuration = Math.random() * 3 + 2 + 's'; 
+            flake.style.opacity = Math.random();
+            flake.style.fontSize = Math.random() * 10 + 10 + 'px';
+            flake.style.animationName = 'fall';
+            
+            container.appendChild(flake);
+            
+            setTimeout(() => {
+                flake.remove();
+            }, 5000);
+        }
+
+        setInterval(createSnow, 100);
+
+    </script>
+</body>
+</html>
