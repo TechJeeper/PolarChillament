@@ -8,93 +8,168 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Roboto:wght@400;700&display=swap');
 
+        /* Slick Background */
         body {
-            background-color: #1a202c;
-            background-image: radial-gradient(#2d3748 1px, transparent 1px), radial-gradient(#2d3748 1px, transparent 1px);
-            background-size: 20px 20px;
-            background-position: 0 0, 10px 10px;
-            color: white;
+            background-color: #0f172a;
+            background-image:
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%),
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%),
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            color: #e2e8f0;
             font-family: 'Roboto', sans-serif;
-            overflow: hidden; /* Prevent scrolling on mobile */
+            overflow: hidden;
             touch-action: none;
         }
 
+        /* Typography */
         h1, h2, .pixel-font {
             font-family: 'Fredoka One', cursive;
-            text-shadow: 2px 2px 0px #000;
         }
 
+        .gradient-text {
+            background: linear-gradient(to right, #22d3ee, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 0px 30px rgba(34, 211, 238, 0.3);
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+
+        /* Glassmorphism Panels */
+        .glass-panel {
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Game Container Glow */
         .game-container {
             position: relative;
-            box-shadow: 0 0 20px rgba(135, 206, 235, 0.5);
-            border: 4px solid #4a5568;
-            background: #0d1117;
-            border-radius: 8px;
+            box-shadow: 0 0 40px rgba(34, 211, 238, 0.15);
+            border: 2px solid rgba(34, 211, 238, 0.3);
+            background: rgba(15, 23, 42, 0.85);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: box-shadow 0.3s ease;
         }
 
         #gameCanvas {
             display: block;
         }
 
+        /* Pizza Counter */
         .pizza-counter {
-            color: #FF8E00; /* Little Caesars Orangeish */
-            text-shadow: 2px 2px 0px #000;
+            color: #f97316; /* Orange 500 */
+            text-shadow: 0 0 15px rgba(249, 115, 22, 0.4);
+            font-family: 'Fredoka One', cursive;
+        }
+
+        /* Buttons */
+        .btn-primary {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            box-shadow: 0 4px 15px rgba(234, 88, 12, 0.4);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(234, 88, 12, 0.6);
+            filter: brightness(1.1);
+        }
+        .btn-primary:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #0891b2 0%, #0e7490 100%);
+            box-shadow: 0 4px 15px rgba(8, 145, 178, 0.4);
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(8, 145, 178, 0.6);
+            filter: brightness(1.1);
         }
 
         .control-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 2px solid rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(4px);
-            border-radius: 50%;
-            transition: all 0.1s;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 20px;
+            color: rgba(255,255,255,0.7);
+            transition: all 0.15s ease;
+            font-family: 'Fredoka One', cursive;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
         .control-btn:active {
-            background: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.2);
             transform: scale(0.95);
+            box-shadow: 0 0 15px rgba(255,255,255,0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .floating {
+            animation: float 6s ease-in-out infinite;
         }
 
         /* Snowflake animation */
         .snowflake {
             position: absolute;
             top: -10px;
-            color: #fff;
+            color: rgba(255, 255, 255, 0.8);
             font-size: 1em;
-            font-family: Arial;
-            text-shadow: 0 0 1px #000;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
             z-index: -1;
+            pointer-events: none;
         }
 
         @keyframes fall {
-            0% { top: -10%; transform: translateX(0px); opacity: 0; }
-            10% { opacity: 1; }
-            100% { top: 100%; transform: translateX(100px); opacity: 0.3; }
+            0% { top: -10%; transform: translateX(0px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.8; }
+            100% { top: 110%; transform: translateX(50px) rotate(360deg); opacity: 0; }
         }
     </style>
 </head>
-<body class="h-screen w-screen flex flex-col items-center justify-center bg-gray-900 text-white">
+<body class="h-screen w-screen flex flex-col items-center justify-center text-white overflow-hidden supports-[height:100dvh]:h-[100dvh]">
 
-    <!-- Background Snow Logic added via JS, visual placeholders here -->
+    <!-- Background Snow -->
     <div id="snow-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
 
     <!-- Main Game Wrapper -->
-    <div class="flex flex-col md:flex-row items-center justify-center gap-4 w-full max-w-4xl p-2">
+    <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-6 w-full max-w-5xl p-4 z-10 pb-12 md:pb-4">
 
-        <!-- Left Panel: Info -->
-        <div class="hidden md:flex flex-col gap-4 text-center w-48">
-            <h1 class="text-3xl text-cyan-300 leading-tight">Polar<br>Chillament</h1>
-            <div class="bg-gray-800 p-4 rounded-lg border-2 border-gray-600">
-                <p class="text-sm text-gray-400">Next Group</p>
-                <canvas id="nextCanvas" width="80" height="80" class="mx-auto mt-2"></canvas>
-            </div>
-            <div class="bg-orange-900/50 p-4 rounded-lg border-2 border-orange-500">
-                <p class="text-sm text-orange-200">Total Slices</p>
-                <div class="flex items-center justify-center gap-2 mt-1">
-                    <span class="text-2xl">🍕</span>
-                    <span id="score" class="text-3xl pizza-counter">0</span>
+        <!-- Left Panel: Info (Desktop) -->
+        <div class="hidden md:flex flex-col gap-6 text-center w-56">
+            <h1 class="text-4xl leading-tight gradient-text floating">Polar<br>Chillament</h1>
+
+            <div class="glass-panel p-5 rounded-2xl flex flex-col items-center">
+                <p class="text-xs text-cyan-200/70 uppercase tracking-widest mb-2 font-bold">Next Group</p>
+                <div class="bg-slate-900/50 p-2 rounded-xl border border-white/5 shadow-inner">
+                    <canvas id="nextCanvas" width="80" height="80"></canvas>
                 </div>
             </div>
-            <div class="text-xs text-gray-500 mt-4">
-                Use Arrow Keys<br>Space to Drop
+
+            <div class="glass-panel p-5 rounded-2xl border-orange-500/20">
+                <p class="text-xs text-orange-200/70 uppercase tracking-widest mb-1 font-bold">Total Slices</p>
+                <div class="flex items-center justify-center gap-3 mt-1">
+                    <span class="text-3xl filter drop-shadow-md">🍕</span>
+                    <span id="score" class="text-4xl pizza-counter">0</span>
+                </div>
+            </div>
+
+            <div class="text-xs text-slate-400 font-medium">
+                <span class="inline-block bg-slate-800/50 px-2 py-1 rounded border border-white/5">Arrow Keys</span> to Move<br>
+                <span class="inline-block bg-slate-800/50 px-2 py-1 rounded border border-white/5 mt-1">Space</span> to Drop
             </div>
         </div>
 
@@ -103,53 +178,53 @@
             <div class="game-container">
                 <canvas id="gameCanvas" width="240" height="400"></canvas>
                 
-                <!-- Start/Game Over Overlay -->
-                <div id="overlay" class="absolute inset-0 bg-black/80 flex flex-col items-center justify-center z-10">
-                    <h1 class="text-4xl text-cyan-300 mb-2">Polar Chillament</h1>
-                    <p class="text-gray-300 mb-6 text-center px-4 text-sm">Fit the people into the building.<br>Clear lines for Pizza!</p>
-                    <button id="startBtn" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-full shadow-[0_4px_0_rgb(150,50,0)] active:shadow-none active:translate-y-1 transition-all">
-                        START SHIFT
+                <!-- Overlay -->
+                <div id="overlay" class="absolute inset-0 bg-slate-900/90 backdrop-blur-sm flex flex-col items-center justify-center z-20 text-center p-6">
+                    <h1 class="text-4xl gradient-text mb-3 floating">Polar Chillament</h1>
+                    <p class="text-slate-300 mb-8 max-w-xs text-sm leading-relaxed">Fit the people into the building.<br>Clear lines to earn delicious pizza!</p>
+                    <button id="startBtn" class="btn-primary text-white font-bold py-4 px-10 rounded-full text-lg tracking-wide uppercase">
+                        Start Shift
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- Mobile Info Panel (Visible only on small screens) -->
-        <div class="flex md:hidden w-full justify-between items-center px-4">
-             <div class="bg-gray-800 p-2 rounded border border-gray-600 flex flex-col items-center">
-                <span class="text-xs text-gray-400">Next</span>
+        <!-- Mobile Info Panel -->
+        <div class="flex md:hidden w-full max-w-md justify-between items-stretch px-2 gap-2">
+             <div class="glass-panel p-2 rounded-xl flex-1 flex flex-col items-center justify-center">
+                <span class="text-[10px] text-cyan-200/70 uppercase tracking-widest mb-1">Next</span>
                 <canvas id="nextCanvasMobile" width="40" height="40"></canvas>
             </div>
-            <div class="flex flex-col items-end">
-                <span class="text-xs text-gray-400">Pizza Slices</span>
-                <div class="flex items-center gap-1">
+            <div class="glass-panel p-2 rounded-xl flex-[2] flex flex-col items-center justify-center">
+                <span class="text-[10px] text-orange-200/70 uppercase tracking-widest mb-1">Pizza Slices</span>
+                <div class="flex items-center gap-2">
                     <span class="text-xl">🍕</span>
-                    <span id="scoreMobile" class="text-2xl pizza-counter">0</span>
+                    <span id="scoreMobile" class="text-3xl pizza-counter">0</span>
                 </div>
             </div>
         </div>
 
         <!-- Mobile Controls -->
-        <div class="md:hidden w-full max-w-xs mt-2 grid grid-cols-3 gap-2 h-32">
+        <div class="md:hidden w-full max-w-xs mt-4 grid grid-cols-3 gap-3 h-40">
+            <!-- Layout matching D-pad style -->
             <div class="col-start-2 flex justify-center">
-                <button id="btnUp" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">↻</button>
+                <button id="btnUp" class="control-btn w-20 h-20 flex items-center justify-center text-3xl shadow-lg">↻</button>
             </div>
             <div class="col-start-1 row-start-2 flex justify-center">
-                <button id="btnLeft" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">←</button>
+                <button id="btnLeft" class="control-btn w-20 h-20 flex items-center justify-center text-3xl shadow-lg">←</button>
             </div>
             <div class="col-start-2 row-start-2 flex justify-center">
-                <button id="btnDown" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">↓</button>
+                <button id="btnDown" class="control-btn w-20 h-20 flex items-center justify-center text-3xl shadow-lg">↓</button>
             </div>
             <div class="col-start-3 row-start-2 flex justify-center">
-                <button id="btnRight" class="control-btn w-16 h-16 flex items-center justify-center text-2xl">→</button>
+                <button id="btnRight" class="control-btn w-20 h-20 flex items-center justify-center text-3xl shadow-lg">→</button>
             </div>
         </div>
 
     </div>
 
-    <!-- Audio Effects (Synthesized to keep single file) -->
     <script>
-        // --- Audio Context for simple bleeps/bloops ---
+        // --- Audio Context ---
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         
         function playSound(type) {
@@ -160,37 +235,67 @@
             gainNode.connect(audioCtx.destination);
 
             if (type === 'move') {
-                osc.type = 'square';
+                osc.type = 'triangle'; // Softer than square
                 osc.frequency.setValueAtTime(150, audioCtx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.05);
+                osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.1);
                 gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.05);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
                 osc.start();
-                osc.stop(audioCtx.currentTime + 0.05);
+                osc.stop(audioCtx.currentTime + 0.1);
             } else if (type === 'drop') {
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(300, audioCtx.currentTime);
                 osc.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.2);
                 gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
                 osc.start();
                 osc.stop(audioCtx.currentTime + 0.2);
             } else if (type === 'clear') {
-                // Happy pizza sound
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(400, audioCtx.currentTime);
-                osc.frequency.linearRampToValueAtTime(600, audioCtx.currentTime + 0.1);
-                osc.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.3);
-                gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
-                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.4);
-                osc.start();
-                osc.stop(audioCtx.currentTime + 0.4);
+                // Happy pizza sound (chord-like arpeggio effect)
+                const now = audioCtx.currentTime;
+
+                // Note 1
+                const osc1 = audioCtx.createOscillator();
+                const g1 = audioCtx.createGain();
+                osc1.type = 'sine';
+                osc1.frequency.value = 523.25; // C5
+                osc1.connect(g1);
+                g1.connect(audioCtx.destination);
+                g1.gain.setValueAtTime(0.1, now);
+                g1.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+                osc1.start(now);
+                osc1.stop(now + 0.5);
+
+                // Note 2
+                const osc2 = audioCtx.createOscillator();
+                const g2 = audioCtx.createGain();
+                osc2.type = 'sine';
+                osc2.frequency.value = 659.25; // E5
+                osc2.connect(g2);
+                g2.connect(audioCtx.destination);
+                g2.gain.setValueAtTime(0.1, now + 0.1);
+                g2.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+                osc2.start(now + 0.1);
+                osc2.stop(now + 0.6);
+
+                 // Note 3
+                const osc3 = audioCtx.createOscillator();
+                const g3 = audioCtx.createGain();
+                osc3.type = 'sine';
+                osc3.frequency.value = 783.99; // G5
+                osc3.connect(g3);
+                g3.connect(audioCtx.destination);
+                g3.gain.setValueAtTime(0.1, now + 0.2);
+                g3.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+                osc3.start(now + 0.2);
+                osc3.stop(now + 0.7);
+
             } else if (type === 'gameover') {
                 osc.type = 'sawtooth';
                 osc.frequency.setValueAtTime(200, audioCtx.currentTime);
                 osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 1);
                 gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
-                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1);
+                gainNode.gain.linearRampToValueAtTime(0.001, audioCtx.currentTime + 1);
                 osc.start();
                 osc.stop(audioCtx.currentTime + 1);
             }
@@ -213,7 +318,7 @@
         const GRID_H = 20; // Height in blocks
         const BLOCK_SIZE = 20; // Pixels per block
 
-        context.scale(1, 1); // We will draw at 20px scale
+        context.scale(1, 1);
         
         let dropCounter = 0;
         let dropInterval = 1000;
@@ -265,7 +370,7 @@
         }
 
         function createPiece(type) {
-            if (type === 'I') {
+             if (type === 'I') {
                 return [
                     [0, 1, 0, 0],
                     [0, 1, 0, 0],
@@ -356,15 +461,16 @@
         }
 
         function drawNextPiece() {
-            // Draw for desktop
-            nextContext.fillStyle = '#1f2937';
-            nextContext.fillRect(0, 0, nextCanvas.width, nextCanvas.height);
+            // Clear both canvases
+            nextContext.clearRect(0,0,nextCanvas.width, nextCanvas.height);
+            nextContextMobile.clearRect(0,0,nextCanvasMobile.width, nextCanvasMobile.height);
+
             // Center calculation
             const matrix = player.next;
             const offsetX = (4 - matrix[0].length) / 2;
             const offsetY = (4 - matrix.length) / 2;
             
-            // Adjust scale for preview
+            // Draw for desktop
             matrix.forEach((row, y) => {
                 row.forEach((value, x) => {
                     if (value !== 0) {
@@ -374,9 +480,6 @@
             });
 
             // Draw for Mobile
-            nextContextMobile.fillStyle = '#1f2937';
-            nextContextMobile.fillRect(0, 0, nextCanvasMobile.width, nextCanvasMobile.height);
-            // Smaller scale for mobile
              matrix.forEach((row, y) => {
                 row.forEach((value, x) => {
                     if (value !== 0) {
@@ -393,11 +496,11 @@
 
         function draw() {
             // Clear board
-            context.fillStyle = '#000000'; // Dark interior
+            context.fillStyle = 'rgba(13, 17, 23, 1)'; // Dark interior
             context.fillRect(0, 0, canvas.width, canvas.height);
 
             // Draw grid lines for "windows/rooms" effect
-            context.strokeStyle = '#222';
+            context.strokeStyle = '#1e293b';
             context.lineWidth = 1;
             for(let i=0; i<GRID_W; i++) {
                 context.beginPath();
@@ -446,8 +549,6 @@
             const pieces = 'ILJOTSZ';
             if (player.next === null) {
                 player.next = createPiece(pieces[pieces.length * Math.random() | 0]);
-                // Assign a color based on the piece shape logic
-                // The matrix values dictate color, createPiece handles this
             }
             
             player.matrix = player.next;
@@ -458,7 +559,6 @@
             player.pos.y = 0;
             player.pos.x = (arena[0].length / 2 | 0) - (player.matrix[0].length / 2 | 0);
 
-            // Game Over Check
             if (collide(arena, player)) {
                 isGameOver = true;
                 playSound('gameover');
@@ -538,26 +638,32 @@
                 
                 // Visual feedback for pizza
                 const pizzaEmoji = document.createElement('div');
-                pizzaEmoji.textContent = '🍕 +' + rowCount;
+                pizzaEmoji.innerHTML = '🍕 +' + rowCount;
                 pizzaEmoji.style.position = 'absolute';
                 pizzaEmoji.style.left = '50%';
                 pizzaEmoji.style.top = '50%';
-                pizzaEmoji.style.fontSize = '2rem';
+                pizzaEmoji.style.fontSize = '3rem';
                 pizzaEmoji.style.fontWeight = 'bold';
                 pizzaEmoji.style.color = '#FF8E00';
-                pizzaEmoji.style.textShadow = '2px 2px 0 #000';
-                pizzaEmoji.style.transform = 'translate(-50%, -50%)';
-                pizzaEmoji.style.transition = 'all 1s ease-out';
-                pizzaEmoji.style.zIndex = '20';
+                pizzaEmoji.style.textShadow = '0 4px 10px rgba(0,0,0,0.5)';
+                pizzaEmoji.style.transform = 'translate(-50%, -50%) scale(0.5)';
+                pizzaEmoji.style.opacity = '0';
+                pizzaEmoji.style.transition = 'all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+                pizzaEmoji.style.zIndex = '50';
                 document.body.appendChild(pizzaEmoji);
                 
-                setTimeout(() => {
-                    pizzaEmoji.style.top = '20%';
-                    pizzaEmoji.style.opacity = '0';
-                }, 50);
-                setTimeout(() => pizzaEmoji.remove(), 1000);
+                // Animate in next frame
+                requestAnimationFrame(() => {
+                    pizzaEmoji.style.transform = 'translate(-50%, -150%) scale(1.2)';
+                    pizzaEmoji.style.opacity = '1';
+                });
 
-                // Speed up slightly per 5 pizzas
+                setTimeout(() => {
+                    pizzaEmoji.style.opacity = '0';
+                    pizzaEmoji.style.transform = 'translate(-50%, -300%) scale(0.8)';
+                }, 800);
+                setTimeout(() => pizzaEmoji.remove(), 1500);
+
                 if (dropInterval > 200) {
                     dropInterval -= rowCount * 10; 
                 }
@@ -588,14 +694,14 @@
             isGameOver = true;
             overlay.style.display = 'flex';
             overlay.innerHTML = `
-                <h1 class="text-4xl text-red-400 mb-2 font-bold">SHIFT OVER</h1>
-                <p class="text-white mb-2">The building is full!</p>
-                <div class="bg-orange-900 p-4 rounded mb-6 border border-orange-500 text-center">
-                    <p class="text-orange-200 text-sm">You earned</p>
-                    <p class="text-3xl text-orange-500 font-bold">${score} Pizzas 🍕</p>
+                <h1 class="text-5xl gradient-text mb-2 font-bold drop-shadow-xl">SHIFT OVER</h1>
+                <p class="text-slate-300 mb-6 font-medium">The building is full!</p>
+                <div class="glass-panel p-6 rounded-2xl mb-8 border border-orange-500/30 text-center w-full max-w-xs transform hover:scale-105 transition-transform duration-300">
+                    <p class="text-orange-200 text-sm uppercase tracking-wider font-bold">You earned</p>
+                    <p class="text-5xl text-orange-500 font-bold drop-shadow-lg mt-2">${score} <span class="text-3xl">🍕</span></p>
                 </div>
-                <button onclick="resetGame()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-3 px-8 rounded-full shadow-[0_4px_0_rgb(0,100,150)] active:shadow-none active:translate-y-1 transition-all">
-                    TRY AGAIN
+                <button onclick="resetGame()" class="btn-secondary text-white font-bold py-3 px-10 rounded-full text-lg shadow-lg uppercase tracking-wide">
+                    Try Again
                 </button>
             `;
         }
@@ -622,7 +728,6 @@
 
         startBtn.addEventListener('click', startGame);
 
-        // Input Handling
         document.addEventListener('keydown', event => {
             if (isGameOver || isPaused) return;
 
@@ -634,7 +739,7 @@
                 playerDrop();
             } else if (event.keyCode === 38) { // Up
                 playerRotate(1);
-            } else if (event.keyCode === 32) { // Space (Hard Drop placeholder, effectively fast drop for now)
+            } else if (event.keyCode === 32) { // Space
                 playerDrop();
                 playerDrop();
                 playerDrop();
@@ -647,7 +752,6 @@
         const btnLeft = document.getElementById('btnLeft');
         const btnRight = document.getElementById('btnRight');
 
-        // Helper to prevent default touch actions (scrolling/zoom)
         const prevent = (e) => { e.preventDefault(); };
 
         btnUp.addEventListener('touchstart', (e) => { prevent(e); if(!isPaused) playerRotate(1); });
@@ -662,19 +766,25 @@
             flake.classList.add('snowflake');
             flake.innerHTML = '❄';
             flake.style.left = Math.random() * 100 + 'vw';
-            flake.style.animationDuration = Math.random() * 3 + 2 + 's'; 
-            flake.style.opacity = Math.random();
-            flake.style.fontSize = Math.random() * 10 + 10 + 'px';
+            const duration = Math.random() * 3 + 2;
+            flake.style.animationDuration = duration + 's';
+            flake.style.opacity = Math.random() * 0.7 + 0.3;
+            flake.style.fontSize = Math.random() * 12 + 8 + 'px';
             flake.style.animationName = 'fall';
             
+            // Add slight blur for depth
+            if (Math.random() > 0.5) {
+                flake.style.filter = 'blur(1px)';
+            }
+
             container.appendChild(flake);
             
             setTimeout(() => {
                 flake.remove();
-            }, 5000);
+            }, duration * 1000);
         }
 
-        setInterval(createSnow, 100);
+        setInterval(createSnow, 150);
 
     </script>
 </body>
